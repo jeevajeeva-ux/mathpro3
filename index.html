@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Strict Color Palette: Charcoal, Cream, Amber, Muted Green. NO BLUE OR PURPLE. */
+            --bg-base: #0a0a0a;
+            --bg-surface: #141414;
+            --bg-panel: #1c1c1c;
+            --text-primary: #e8e6d9;
+            --text-secondary: #8a887d;
+            --accent-amber: #f5a623;
+            --accent-orange: #d05b05;
+            --success-green: #5c8758;
+            --border-color: #333333;
+            --error-red: #c93c3c;
+            
+            --font-ui: 'Space Grotesk', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 15px;
+        }
+
+        /* Layout */
+        #sidebar {
+            width: 300px;
+            background-color: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        /* Sidebar Elements */
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            background: var(--bg-surface);
+            z-index: 10;
+        }
+        
+        .sys-title {
+            font-family: var(--font-mono);
+            color: var(--accent-amber);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .sys-subtitle {
+            font-size: 0.75rem; 
+            color: var(--text-secondary); 
+            font-family: var(--font-mono); 
+            margin-top: 5px;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-primary);
+            background: rgba(245, 166, 35, 0.05);
+            padding-left: 1.8rem;
+        }
+
+        .nav-btn.active {
+            color: var(--accent-amber);
+            border-left: 4px solid var(--accent-amber);
+            background: rgba(245, 166, 35, 0.1);
+        }
+
+        /* Top Bar Info */
+        .module-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .module-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+        }
+
+        /* Grid Layout for Calculator */
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        /* Panels */
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .panel-label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: var(--bg-base);
+            padding: 0 10px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent-amber);
+            text-transform: uppercase;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Forms & Inputs */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .sys-input {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            padding: 0.75rem;
+            transition: border-color 0.2s;
+        }
+
+        .sys-input:focus {
+            outline: none;
+            border-color: var(--accent-amber);
+        }
+
+        .sys-btn {
+            background: var(--accent-orange);
+            color: var(--bg-base);
+            border: none;
+            padding: 1rem;
+            width: 100%;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 1rem;
+        }
+
+        .sys-btn:hover {
+            background: var(--accent-amber);
+        }
+
+        /* Output & Steps */
+        .output-box {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            color: var(--success-green);
+            margin-bottom: 1.5rem;
+            word-break: break-all;
+            min-height: 40px;
+        }
+
+        .steps-container {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            background: var(--bg-base);
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            min-height: 150px;
+            white-space: pre-wrap;
+        }
+
+        /* History Panel */
+        .history-list {
+            margin-top: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            border-left: 2px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            margin-bottom: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            background: var(--bg-surface);
+        }
+        
+        .history-item .timestamp {
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .history-item .h-result {
+            color: var(--success-green);
+            font-weight: 700;
+            margin-top: 0.3rem;
+        }
+
+        .error-msg {
+            color: var(--error-red);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border: 1px solid var(--error-red);
+            background: rgba(201, 60, 60, 0.1);
+            display: none;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            #sidebar {
+                width: 100%;
+                height: 250px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .calc-grid {
+                grid-template-columns: 1fr;
+            }
+            .panel {
+                grid-row: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="sidebar-header">
+            <div class="sys-title">> SYS_CALC</div>
+            <div class="sys-subtitle">25 MODULES LOADED</div>
+        </div>
+        <div id="nav-container"></div>
+    </aside>
+
+    <main id="main-content">
+        <div class="module-header">
+            <h1 id="module-title">Initializing...</h1>
+        </div>
+
+        <div class="calc-grid">
+            <div class="panel" style="grid-row: span 2;">
+                <div class="panel-label">INPUT_PARAMS</div>
+                <form id="calc-form">
+                    <div id="inputs-container"></div>
+                    <div id="error-display" class="error-msg"></div>
+                    <button type="submit" class="sys-btn">Calculate >_</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-label">EXECUTION_LOG</div>
+                <div class="output-box" id="result-display">_</div>
+                <div class="steps-container" id="steps-display">Awaiting input execution...</div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-label">DATABANK (LAST 10)</div>
+                <div class="history-list" id="history-container">
+                    <div style="color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.8rem;">No historical data in local registry.</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Module Definitions
+        const formulas = [
+            {
+                id: 'percentage', title: '1. Percentage Formula',
+                inputs: [ { id: 'x', label: 'Part (X)', type: 'number' }, { id: 'y', label: 'Whole (Y)', type: 'number' } ],
+                calc: (v) => {
+                    if (v.y === 0) return { error: "Whole (Y) cannot be zero." };
+                    let res = (v.x / v.y) * 100;
+                    return {
+                        result: res.toFixed(2) + '%',
+                        steps: `Formula: (Part / Whole) * 100\nSubstitute: (${v.x} / ${v.y}) * 100\nDivide: ${v.x / v.y} * 100\nResult: ${res.toFixed(2)}%`
+                    };
+                }
+            },
+            {
+                id: 'simple-interest', title: '2. Simple Interest',
+                inputs: [ { id: 'p', label: 'Principal (P)', type: 'number' }, { id: 'r', label: 'Rate (R) %', type: 'number' }, { id: 't', label: 'Time in Years (T)', type: 'number' } ],
+                calc: (v) => {
+                    let res = (v.p * v.r * v.t) / 100;
+                    return {
+                        result: res.toFixed(2),
+                        steps: `Formula: SI = (P * R * T) / 100\nSubstitute: (${v.p} * ${v.r} * ${v.t}) / 100\nMultiply: ${v.p * v.r * v.t} / 100\nResult: ${res.toFixed(2)}`
+                    };
+                }
+            },
+            {
+                id: 'compound-interest', title: '3. Compound Interest',
+                inputs: [ { id: 'p', label: 'Principal (P)', type: 'number' }, { id: 'r', label: 'Annual Rate (R) %', type: 'number' }, { id: 'n', label: 'Compounds per Year (N)', type: 'number' }, { id: 't', label: 'Years (T)', type: 'number' } ],
+                calc: (v) => {
+                    if (v.n === 0) return { error: "Compounds per year (N) cannot be zero." };
+                    let rate = v.r / 100;
+                    let base = 1 + (rate / v.n);
+                    let exp = v.n * v.t;
+                    let amount = v.p * Math.pow(base, exp);
+                    let interest = amount - v.p;
+                    return {
+                        result: amount.toFixed(2),
+                        steps: `Formula: A = P(1 + r/n)^(nt)\nRate to decimal (r): ${v.r}% = ${rate}\nBase (1 + r/n): 1 + (${rate}/${v.n}) = ${base}\nExponent (nt): ${v.n} * ${v.t} = ${exp}\nCalculate: ${v.p} * (${base})^${exp}\nTotal Amount (A) = ${amount.toFixed(2)}\nCompound Interest = ${interest.toFixed(2)}`
+                    };
+                }
+            },
+            {
+                id: 'profit-loss', title: '4. Profit & Loss',
+                inputs: [ { id: 'cp', label: 'Cost Price (CP)', type: 'number' }, { id: 'sp', label: 'Selling Price (SP)', type: 'number' } ],
+                calc: (v) => {
+                    let diff = v.sp - v.cp;
+                    let isProfit = diff >= 0;
+                    let pct = (Math.abs(diff) / v.cp) * 100;
+                    return {
+                        result: isProfit ? `Profit: ${diff.toFixed(2)}` : `Loss: ${Math.abs(diff).toFixed(2)}`,
+                        steps: `Formula: SP - CP\nSubstitute: ${v.sp} - ${v.cp}\nDifference: ${diff.toFixed(2)}\nPercentage: (${Math.abs(diff)} / ${v.cp}) * 100 = ${pct.toFixed(2)}% ${isProfit ? 'Profit' : 'Loss'}`
+                    };
+                }
+            },
+            {
+                id: 'discount', title: '5. Discount Formula',
+                inputs: [ { id: 'price', label: 'Original Price', type: 'number' }, { id: 'disc', label: 'Discount %', type: 'number' } ],
+                calc: (v) => {
+                    let amount = v.price * (v.disc / 100);
+                    let final = v.price - amount;
+                    return {
+                        result: final.toFixed(2),
+                        steps: `Formula: Final = Price - (Price * Discount / 100)\nDiscount Amount: ${v.price} * (${v.disc} / 100) = ${amount.toFixed(2)}\nFinal Price: ${v.price} - ${amount.toFixed(2)}\nResult: ${final.toFixed(2)}`
+                    };
+                }
+            },
+            {
+                id: 'sdt', title: '6. Speed-Distance-Time',
+                inputs: [ { id: 'd', label: 'Distance', type: 'text' }, { id: 't', label: 'Time', type: 'text' }, { id: 's', label: 'Speed', type: 'text' } ],
+                calc: (v) => {
+                    let d = parseFloat(v.d), t = parseFloat(v.t), s = parseFloat(v.s);
+                    let count = (isNaN(d)?0:1) + (isNaN(t)?0:1) + (isNaN(s)?0:1);
+                    if (count !== 2) return { error: "Enter exactly TWO values to solve for the third. Leave one blank." };
+                    
+                    if (isNaN(s)) {
+                        if (t === 0) return { error: "Time cannot be zero." };
+                        return { result: `Speed = ${(d/t).toFixed(2)}`, steps: `Solving for Speed\nFormula: S = D / T\nSubstitute: S = ${d} / ${t}\nResult: ${(d/t).toFixed(2)}` };
+                    }
+                    if (isNaN(d)) {
+                        return { result: `Distance = ${(s*t).toFixed(2)}`, steps: `Solving for Distance\nFormula: D = S * T\nSubstitute: D = ${s} * ${t}\nResult: ${(s*t).toFixed(2)}` };
+                    }
+                    if (isNaN(t)) {
+                        if (s === 0) return { error: "Speed cannot be zero." };
+                        return { result: `Time = ${(d/s).toFixed(2)}`, steps: `Solving for Time\nFormula: T = D / S\nSubstitute: T = ${d} / ${s}\nResult: ${(d/s).toFixed(2)}` };
+                    }
+                }
+            },
+            {
+                id: 'average', title: '7. Average Formula',
+                inputs: [ { id: 'nums', label: 'Numbers (comma separated)', type: 'text' } ],
+                calc: (v) => {
+                    let arr = v.nums.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+                    if (arr.length === 0) return { error: "Enter valid numbers separated by commas." };
+                    let sum = arr.reduce((a, b) => a + b, 0);
+                    let avg = sum / arr.length;
+                    return {
+                        result: avg.toFixed(4),
+                        steps: `Formula: Sum of terms / Number of terms\nData: [${arr.join(', ')}]\nSum: ${sum}\nCount: ${arr.length}\nCalculate: ${sum} / ${arr.length}\nResult: ${avg.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'ratio', title: '8. Ratio & Proportion',
+                inputs: [ { id: 'a', label: 'Value A', type: 'number' }, { id: 'b', label: 'Value B', type: 'number' }, { id: 'c', label: 'Value C', type: 'number' } ],
+                calc: (v) => {
+                    if (v.a === 0) return { error: "Value A cannot be zero (Division by zero)." };
+                    let d = (v.b * v.c) / v.a;
+                    return {
+                        result: `D = ${d.toFixed(4)}`,
+                        steps: `Proportion: A / B = C / D\nSolving for D: D = (B * C) / A\nSubstitute: D = (${v.b} * ${v.c}) / ${v.a}\nNumerator: ${v.b * v.c}\nResult: ${d.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'pythagoras', title: '9. Pythagorean Theorem',
+                inputs: [ { id: 'a', label: 'Leg A', type: 'number' }, { id: 'b', label: 'Leg B', type: 'number' } ],
+                calc: (v) => {
+                    let c2 = (v.a * v.a) + (v.b * v.b);
+                    let c = Math.sqrt(c2);
+                    return {
+                        result: `Hypotenuse = ${c.toFixed(4)}`,
+                        steps: `Formula: c² = a² + b²\nSubstitute: c² = ${v.a}² + ${v.b}²\nSquares: c² = ${(v.a*v.a).toFixed(2)} + ${(v.b*v.b).toFixed(2)}\nc² = ${c2.toFixed(2)}\nc = √${c2.toFixed(2)}\nResult: ${c.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'area-circle', title: '10. Area of a Circle',
+                inputs: [ { id: 'r', label: 'Radius (r)', type: 'number' } ],
+                calc: (v) => {
+                    let area = Math.PI * Math.pow(v.r, 2);
+                    return {
+                        result: area.toFixed(4),
+                        steps: `Formula: A = π * r²\nSubstitute: A = π * ${v.r}²\nRadius squared: ${Math.pow(v.r, 2)}\nCalculate: 3.14159... * ${Math.pow(v.r, 2)}\nResult: ${area.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'circumference', title: '11. Circumference of a Circle',
+                inputs: [ { id: 'r', label: 'Radius (r)', type: 'number' } ],
+                calc: (v) => {
+                    let c = 2 * Math.PI * v.r;
+                    return {
+                        result: c.toFixed(4),
+                        steps: `Formula: C = 2 * π * r\nSubstitute: C = 2 * π * ${v.r}\nCalculate: 2 * 3.14159... * ${v.r}\nResult: ${c.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'area-triangle', title: '12. Area of a Triangle',
+                inputs: [ { id: 'b', label: 'Base (b)', type: 'number' }, { id: 'h', label: 'Height (h)', type: 'number' } ],
+                calc: (v) => {
+                    let area = 0.5 * v.b * v.h;
+                    return {
+                        result: area.toFixed(4),
+                        steps: `Formula: A = 1/2 * b * h\nSubstitute: A = 0.5 * ${v.b} * ${v.h}\nMultiply Base x Height: ${v.b * v.h}\nDivide by 2: ${(v.b * v.h) / 2}\nResult: ${area.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'volume-cylinder', title: '13. Volume of a Cylinder',
+                inputs: [ { id: 'r', label: 'Radius (r)', type: 'number' }, { id: 'h', label: 'Height (h)', type: 'number' } ],
+                calc: (v) => {
+                    let vol = Math.PI * Math.pow(v.r, 2) * v.h;
+                    return {
+                        result: vol.toFixed(4),
+                        steps: `Formula: V = π * r² * h\nSubstitute: V = π * ${v.r}² * ${v.h}\nRadius squared: ${Math.pow(v.r, 2)}\nMultiply by height: ${Math.pow(v.r, 2) * v.h}\nMultiply by π: ${vol.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'quadratic', title: '14. Quadratic Formula',
+                inputs: [ { id: 'a', label: 'Coefficient a', type: 'number' }, { id: 'b', label: 'Coefficient b', type: 'number' }, { id: 'c', label: 'Coefficient c', type: 'number' } ],
+                calc: (v) => {
+                    if (v.a === 0) return { error: "Coefficient 'a' cannot be zero in a quadratic equation." };
+                    let desc = (v.b * v.b) - (4 * v.a * v.c);
+                    let steps = `Formula: x = (-b ± √(b² - 4ac)) / 2a\nSubstitute: x = (-${v.b} ± √(${v.b}² - 4(${v.a})(${v.c}))) / 2(${v.a})\nDiscriminant (Δ = b²-4ac): ${v.b*v.b} - ${4*v.a*v.c} = ${desc}\n`;
+                    
+                    if (desc < 0) {
+                        return { result: "Complex Roots", steps: steps + `Δ < 0. The roots are imaginary/complex numbers.` };
+                    }
+                    
+                    let root = Math.sqrt(desc);
+                    let x1 = (-v.b + root) / (2 * v.a);
+                    let x2 = (-v.b - root) / (2 * v.a);
+                    return {
+                        result: `x₁ = ${x1.toFixed(4)}, x₂ = ${x2.toFixed(4)}`,
+                        steps: steps + `√Δ = ${root.toFixed(4)}\nDenominator (2a): ${2*v.a}\nRoot 1 (x₁): (-${v.b} + ${root.toFixed(4)}) / ${2*v.a} = ${x1.toFixed(4)}\nRoot 2 (x₂): (-${v.b} - ${root.toFixed(4)}) / ${2*v.a} = ${x2.toFixed(4)}`
+                    };
+                }
+            },
+            {
+                id: 'probability', title: '15. Probability Formula',
+                inputs: [ { id: 'fav', label: 'Favorable Outcomes', type: 'number' }, { id: 'total', label: 'Total Outcomes', type: 'number' } ],
+                calc: (v) => {
+                    if (v.total === 0) return { error: "Total outcomes cannot be zero." };
+                    if (v.fav > v.total) return { error: "Favorable outcomes cannot exceed total outcomes." };
+                    if (v.fav < 0 || v.total < 0) return { error: "Outcomes cannot be negative." };
+                    let p = v.fav / v.total;
+                    return {
+                        result: p.toFixed(4),
+                        steps: `Formula: P(Event) = Favorable / Total\nSubstitute: P = ${v.fav} / ${v.total}\nDecimal Result: ${p.toFixed(4)}\nPercentage: ${(p*100).toFixed(2)}%`
+                    };
+                }
+            },
+            {
+                id: 'mmm', title: '16. Mean, Median & Mode',
+                inputs: [ { id: 'nums', label: 'Dataset (comma separated)', type: 'text' } ],
+                calc: (v) => {
+                    let arr = v.nums.split(',').map(n => parseFloat(n.trim())).filter(n => !isNaN(n));
+                    if (arr.length === 0) return { error: "Enter valid numbers separated by commas." };
+                    
+                    // Mean
+                    let mean = arr.reduce((a,b) => a+b, 0) / arr.length;
+                    
+                    // Median
+                    let sorted = [...arr].sort((a,b) => a-b);
+                    let mid = Math.floor(sorted.length / 2);
+                    let median = sorted.length % 2 === 0 ? ((sorted[mid-1] + sorted[mid]) / 2) : sorted[mid];
+                    
+                    // Mode
+                    let counts = {};
+                    arr.forEach(n => counts[n] = (counts[n] || 0) + 1);
+                    let maxCount = 0;
+                    let modes = [];
+                    for (let num in counts) {
+                        if (counts[num] > maxCount) { maxCount = counts[num]; modes = [num]; }
+                        else if (counts[num] === maxCount) { modes.push(num); }
+                    }
+                    let modeStr = (modes.length === arr.length) ? "No Mode" : modes.join(', ');
+
+                    return {
+                        result: `Mean: ${mean.toFixed(2)} | Med: ${median.toFixed(2)}`,
+                        steps: `Sorted Data: [${sorted.join(', ')}]\nCount: ${arr.length}\n\nMEAN = Sum / Count\n= ${arr.reduce((a,b)=>a+b,0)} / ${arr.length} = ${mean.toFixed(4)}\n\nMEDIAN = Middle value(s)\n= ${median}\n\nMODE = Most frequent value\n= ${modeStr} (Freq: ${maxCount})`
+                    };
+                }
+            },
+            {
+                id: 'bmi', title: '17. BMI Formula',
+                inputs: [ { id: 'w', label: 'Weight (kg)', type: 'number' }, { id: 'h', label: 'Height (m)', type: 'number' } ],
+                calc: (v) => {
+                    if (v.h === 0) return { error: "Height cannot be zero." };
+                    let bmi = v.w / (v.h * v.h);
+                    let status = "Underweight";
+                    if(bmi >= 18.5) status = "Normal weight";
+                    if(bmi >= 25) status = "Overweight";
+                    if(bmi >= 30) status = "Obese";
+                    
+                    return {
+                        result: `${bmi.toFixed(2)} (${status})`,
+                        steps: `Formula: BMI = kg / m²\nSubstitute: BMI = ${v.w} / (${v.h}²)\nHeight Squared: ${(v.h * v.h).toFixed(4)}\nCalculate: ${v.w} / ${(v.h * v.h).toFixed(4)}\nResult: ${bmi.toFixed(2)}\nCategory: ${status}`
+                    };
+                }
+            },
+            {
+                id: 'fuel', title: '18. Fuel Efficiency',
+                inputs: [ { id: 'd', label: 'Distance Traveled', type: 'number' }, { id: 'f', label: 'Fuel Consumed', type: 'number' } ],
+                calc: (v) => {
+                    if (v.f === 0) return { error: "Fuel consumed cannot be zero." };
+                    let eff = v.d / v.f;
+                    return {
+                        result: `${eff.toFixed(2)} units/fuel`,
+                        steps: `Formula: Efficiency = Distance / Fuel\nSubstitute: Efficiency = ${v.d} / ${v.f}\nResult: ${eff.toFixed(2)}`
+                    };
+                }
+            },
+            {
+                id: 'power', title: '19. Electric Power',
+                inputs: [ { id: 'v', label: 'Voltage (V)', type: 'number' }, { id: 'i', label: 'Current (A)', type: 'number' } ],
+                calc: (v) => {
+                    let p = v.v * v.i;
+                    return {
+                        result: `${p.toFixed(2)} Watts (W)`,
+                        steps: `Formula: Power (P) = Voltage (V) * Current (I)\nSubstitute: P = ${v.v} * ${v.i}\nResult: ${p.toFixed(2)} W`
+                    };
+                }
+            },
+            {
+                id: 'ohms', title: "20. Ohm's Law",
+                inputs: [ { id: 'i', label: 'Current (I) in Amps', type: 'number' }, { id: 'r', label: 'Resistance (R) in Ohms', type: 'number' } ],
+                calc: (v) => {
+                    let vol = v.i * v.r;
+                    return {
+                        result: `${vol.toFixed(2)} Volts (V)`,
+                        steps: `Formula: Voltage (V) = Current (I) * Resistance (R)\nSubstitute: V = ${v.i} * ${v.r}\nResult: ${vol.toFixed(2)} V`
+                    };
+                }
+            },
+            {
+                id: 'add', title: '21. Addition',
+                inputs: [ { id: 'a', label: 'Value A', type: 'number' }, { id: 'b', label: 'Value B', type: 'number' } ],
+                calc: (v) => ({ result: (v.a + v.b).toString(), steps: `Operation: Addition\nEquation: ${v.a} + ${v.b}\nResult: ${v.a + v.b}` })
+            },
+            {
+                id: 'sub', title: '22. Subtraction',
+                inputs: [ { id: 'a', label: 'Value A', type: 'number' }, { id: 'b', label: 'Value B', type: 'number' } ],
+                calc: (v) => ({ result: (v.a - v.b).toString(), steps: `Operation: Subtraction\nEquation: ${v.a} - ${v.b}\nResult: ${v.a - v.b}` })
+            },
+            {
+                id: 'mul', title: '23. Multiplication',
+                inputs: [ { id: 'a', label: 'Value A', type: 'number' }, { id: 'b', label: 'Value B', type: 'number' } ],
+                calc: (v) => ({ result: (v.a * v.b).toString(), steps: `Operation: Multiplication\nEquation: ${v.a} * ${v.b}\nResult: ${v.a * v.b}` })
+            },
+            {
+                id: 'div', title: '24. Division',
+                inputs: [ { id: 'a', label: 'Dividend (A)', type: 'number' }, { id: 'b', label: 'Divisor (B)', type: 'number' } ],
+                calc: (v) => {
+                    if (v.b === 0) return { error: "Division by zero error." };
+                    return { result: (v.a / v.b).toFixed(6), steps: `Operation: Division\nEquation: ${v.a} / ${v.b}\nResult: ${(v.a / v.b)}` };
+                }
+            },
+            {
+                id: 'fraction', title: '25. Fraction Operations (+)',
+                inputs: [ 
+                    { id: 'n1', label: 'Numerator 1', type: 'number' }, { id: 'd1', label: 'Denominator 1', type: 'number' },
+                    { id: 'n2', label: 'Numerator 2', type: 'number' }, { id: 'd2', label: 'Denominator 2', type: 'number' }
+                ],
+                calc: (v) => {
+                    if (v.d1 === 0 || v.d2 === 0) return { error: "Denominators cannot be zero." };
+                    
+                    // Cross multiply for common denominator addition
+                    let nFinal = (v.n1 * v.d2) + (v.n2 * v.d1);
+                    let dFinal = v.d1 * v.d2;
+                    let decimalVal = nFinal / dFinal;
+                    
+                    // Find Greatest Common Divisor for reduction
+                    let gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+                    let factor = Math.abs(gcd(nFinal, dFinal));
+                    
+                    let rNum = nFinal / factor;
+                    let rDen = dFinal / factor;
+                    
+                    return {
+                        result: `${rNum} / ${rDen} (${decimalVal.toFixed(4)})`,
+                        steps: `Formula: (N1*D2 + N2*D1) / (D1*D2)\nSubstitute: (${v.n1}*${v.d2} + ${v.n2}*${v.d1}) / (${v.d1}*${v.d2})\nNumerator: ${v.n1*v.d2} + ${v.n2*v.d1} = ${nFinal}\nDenominator: ${v.d1*v.d2} = ${dFinal}\nUnsimplified Fraction: ${nFinal} / ${dFinal}\nDivide by GCD (${factor}): ${rNum} / ${rDen}\nDecimal Equivalent: ${decimalVal.toFixed(4)}`
+                    };
+                }
+            }
+        ];
+
+        let activeFormula = formulas[0];
+
+        // Init App
+        function init() {
+            renderSidebar();
+            loadFormula(formulas[0].id);
+            
+            document.getElementById('calc-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                executeCalculation();
+            });
+        }
+
+        // Render Navigation
+        function renderSidebar() {
+            const nav = document.getElementById('nav-container');
+            nav.innerHTML = formulas.map(f => 
+                `<button class="nav-btn" data-id="${f.id}">${f.title}</button>`
+            ).join('');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    loadFormula(e.target.dataset.id);
+                });
+            });
+        }
+
+        // Load specific formula UI
+        function loadFormula(id) {
+            activeFormula = formulas.find(f => f.id === id);
+            
+            // Update Active State
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.nav-btn[data-id="${id}"]`).classList.add('active');
+
+            // Update UI
+            document.getElementById('module-title').textContent = activeFormula.title;
+            document.getElementById('result-display').textContent = '_';
+            document.getElementById('steps-display').textContent = 'Awaiting input execution...';
+            document.getElementById('error-display').style.display = 'none';
+
+            // Render Inputs
+            const container = document.getElementById('inputs-container');
+            container.innerHTML = activeFormula.inputs.map(inp => `
+                <div class="input-group">
+                    <label for="${inp.id}">${inp.label}</label>
+                    <input type="${inp.type}" id="${inp.id}" class="sys-input" step="any" required>
+                </div>
+            `).join('');
+
+            renderHistory();
+        }
+
+        // Execute Calculation
+        function executeCalculation() {
+            const errorDiv = document.getElementById('error-display');
+            errorDiv.style.display = 'none';
+
+            // Gather values
+            let values = {};
+            for (let inp of activeFormula.inputs) {
+                let val = document.getElementById(inp.id).value;
+                values[inp.id] = inp.type === 'number' ? parseFloat(val) : val;
+            }
+
+            // Run formula logic
+            const out = activeFormula.calc(values);
+
+            // Handle Errors
+            if (out.error) {
+                errorDiv.textContent = `[ERROR] ${out.error}`;
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            // Update Output DOM
+            document.getElementById('result-display').textContent = out.result;
+            document.getElementById('steps-display').textContent = out.steps;
+
+            // Save to history
+            saveToHistory(values, out.result);
+        }
+
+        // History Management (localStorage)
+        function saveToHistory(inputs, result) {
+            const key = `syscalc_hist_${activeFormula.id}`;
+            let history = JSON.parse(localStorage.getItem(key) || '[]');
+            
+            const entry = {
+                time: new Date().toLocaleTimeString(),
+                inputs: inputs,
+                result: result
+            };
+
+            history.unshift(entry);
+            if (history.length > 10) history.pop(); // Keep only last 10
+            
+            localStorage.setItem(key, JSON.stringify(history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const key = `syscalc_hist_${activeFormula.id}`;
+            const history = JSON.parse(localStorage.getItem(key) || '[]');
+            const container = document.getElementById('history-container');
+
+            if (history.length === 0) {
+                container.innerHTML = `<div style="color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.8rem; padding: 1rem;">No historical data in local registry.</div>`;
+                return;
+            }
+
+            container.innerHTML = history.map(h => {
+                const inputsStr = Object.entries(h.inputs).map(([k,v]) => `${k}: ${v}`).join(' | ');
+                return `
+                    <div class="history-item">
+                        <div class="timestamp">SYS_TIME // ${h.time}</div>
+                        <div>IN: [ ${inputsStr} ]</div>
+                        <div class="h-result">OUT: ${h.result}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Boot the system
+        window.onload = init;
+    </script>
+</body>
+</html>
